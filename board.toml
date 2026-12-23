@@ -5,18 +5,20 @@ name = "liuqin"
 soc = "SM8475"
 soc_source = "sm8475"
 os_profile = "ipados-27.0.1-24A446"
-description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 12GB/512GB)"
+description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 12GB/256GB)"
 # Maps device package/ to tree/kits/sheng as required by build-sheng-source-storage.py.
 kit = "sheng"
 
 [userdata]
-# Measured on this 12GB + 512GB Xiaomi Pad 6 Pro (liuqin) via fastboot getvar all (2026-11-24):
-#   logical-block-size = 0x1000 (4096 bytes)
-#   partition-size:userdata = 0x73D3DFB000 bytes (463.31 GiB = 0x73D3DFB 4 KiB sectors)
-# Standard liuqin LUN 0 GPT places userdata (sda35) at first_lba = 0x2A1600 (2758144):
-#   last_lba = 0x2A1600 + 0x73D3DFB - 1 = 0x76753FA (124212218)
+# 256GB SKU userdata geometry, read-only measured on liuqin (jcs66/UniXNU-liuqin-ipados27):
+#   logical-block-size = 4096
+#   blockdev --getsize64 /dev/block/sda35 = 241,556,238,336 bytes
+#     = 0x383DDFB 4 KiB sectors = 224.967 GiB
+#   /sys/block/sda/sda35/start = 22,065,152 (512-byte sectors) = 0x2A1600 in 4 KiB sectors
+#   last_lba = 0x2A1600 + 0x383DDFB - 1 = 0x3ADF3FA (61731834)
+# Verify on device with `fastboot getvar all` before flashing.
 first_lba = 2758144
-last_lba = 124212218
+last_lba = 61731834
 lba_bytes = 4096
 
 [components]
@@ -246,7 +248,7 @@ kernel_args = [
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
-data_gib = 440
+data_gib = 200
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,AppTrustCache"]
 wallpapers = ["ipados27", "ipados27-floating"]
